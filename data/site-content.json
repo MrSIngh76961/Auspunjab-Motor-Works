@@ -1,0 +1,106 @@
+{
+  "services": [
+    {
+      "id": "svc-logbook-servicing",
+      "slug": "logbook-servicing",
+      "title": "Logbook Servicing",
+      "description": "Manufacturer-aligned scheduled servicing with clear reporting and warranty-conscious checks.",
+      "priceFrom": "$189+",
+      "duration": "90-120 min",
+      "status": "Active",
+      "icon": "calendar",
+      "features": ["Oil & filter changes", "Fluid top-ups", "Filter replacements", "System inspections", "Warranty compliance"],
+      "image": "https://images.unsplash.com/photo-1555140713-973b9f36cd1e?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    },
+    {
+      "id": "svc-engine-diagnostics",
+      "slug": "engine-diagnostics",
+      "title": "Engine Diagnostics",
+      "description": "Dealer-level fault tracing for warning lights, sensors, performance issues and electrical concerns.",
+      "priceFrom": "$129+",
+      "duration": "45-75 min",
+      "status": "Active",
+      "icon": "gauge",
+      "features": ["Computer diagnostics", "Fault code analysis", "Engine scanning", "Performance testing", "Detailed reports"],
+      "image": "https://images.unsplash.com/photo-1597766353939-9d782bde7a2f?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    },
+    {
+      "id": "svc-brakes-safety",
+      "slug": "brakes-safety",
+      "title": "Brakes & Safety",
+      "description": "Brake, rotor, fluid and road-safety checks completed with precise workmanship.",
+      "priceFrom": "$165+",
+      "duration": "75-120 min",
+      "status": "Active",
+      "icon": "shield",
+      "features": ["Brake pad replacement", "Disc & rotor service", "Brake fluid flush", "ABS diagnostics", "Safety inspection"],
+      "image": "https://images.unsplash.com/photo-1656232976683-7b688560e427?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    },
+    {
+      "id": "svc-suspension-steering",
+      "slug": "suspension-steering",
+      "title": "Suspension & Steering",
+      "description": "Ride control, steering feel, alignment and worn component inspections for safer handling.",
+      "priceFrom": "$155+",
+      "duration": "60-100 min",
+      "status": "Active",
+      "icon": "droplet",
+      "features": [
+        "Shock absorption check",
+        "Steering diagnostics",
+        "Alignment services",
+        "Spring inspection",
+        "Wear component replacement"
+      ],
+      "image": "https://images.unsplash.com/photo-1537462715879-360eeb61a0ad?q=80&w=938&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    },
+    {
+      "id": "svc-air-conditioning",
+      "slug": "air-conditioning",
+      "title": "Air Conditioning",
+      "description": "Climate system diagnosis, temperature checks, leak detection and cooling repairs.",
+      "priceFrom": "$145+",
+      "duration": "60-90 min",
+      "status": "Active",
+      "icon": "wind",
+      "features": ["AC gas refill", "Compressor service", "Condenser cleaning", "Temperature diagnostics", "Leak detection"],
+      "image": "https://images.unsplash.com/photo-1542399204-b8dd4af5113d?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    },
+    {
+      "id": "svc-electrical-systems",
+      "slug": "electrical-systems",
+      "title": "Electrical Systems",
+      "description": "Battery, alternator, starter, lighting and wiring support for reliable operation.",
+      "priceFrom": "$89+",
+      "duration": "30-90 min",
+      "status": "Active",
+      "icon": "zap",
+      "features": ["Battery replacement", "Starter motor service", "Wiring diagnostics", "Alternator testing", "Lighting systems"],
+      "image": "https://images.unsplash.com/photo-1632733711679-529326f6db12?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    },
+    {
+      "id": "svc-transmission-service",
+      "slug": "transmission-service",
+      "title": "Transmission Service",
+      "description": "Fluid, filter, shift quality and leak checks for smooth drivetrain performance.",
+      "priceFrom": "$179+",
+      "duration": "90-150 min",
+      "status": "Active",
+      "icon": "lightbulb",
+      "features": ["Fluid replacement", "Filter service", "Shift quality checks", "Transmission diagnostics", "Leak repairs"],
+      "image": "https://images.unsplash.com/photo-1625047509168-a7026f36de04?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    },
+    {
+      "id": "svc-general-repairs",
+      "slug": "general-repairs",
+      "title": "General Repairs",
+      "description": "Minor and major repairs handled with transparent advice and clean workmanship.",
+      "priceFrom": "$99+",
+      "duration": "By inspection",
+      "status": "Active",
+      "icon": "hammer",
+      "features": ["Minor or major fixes", "Exhaust system service", "Cooling system repair", "Engine tuning", "Custom modifications"],
+      "image": "https://images.unsplash.com/photo-1711386689622-1cda23e10217?q=80&w=870&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+    }
+  ]
+}

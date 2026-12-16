@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" role="img" aria-labelledby="title desc">
+  <title id="title">BMW logo</title>
+  <desc id="desc">Stylized BMW automotive badge</desc>
+  <circle cx="120" cy="60" r="44" fill="#111" stroke="#f5f5f5" stroke-width="5"/>
+  <path d="M120 19a41 41 0 0 1 41 41h-41z" fill="#2e9fe5"/>
+  <path d="M79 60a41 41 0 0 1 41-41v41z" fill="#ffffff"/>
+  <path d="M120 60h41a41 41 0 0 1-41 41z" fill="#ffffff"/>
+  <path d="M120 60v41a41 41 0 0 1-41-41z" fill="#2e9fe5"/>
+  <circle cx="120" cy="60" r="44" fill="none" stroke="#111" stroke-width="9"/>
+  <text x="120" y="15" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="900" fill="#fff">BMW</text>
+</svg>

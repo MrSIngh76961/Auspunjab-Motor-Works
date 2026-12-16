@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" role="img" aria-labelledby="title desc">
+  <title id="title">Kia logo</title>
+  <desc id="desc">Stylized Kia automotive wordmark</desc>
+  <path d="M58 78V42h13v18l24-18h19L86 62l31 16H96L71 65v13zm64 0 25-36h15l25 36h-16l-5-8h-24l-5 8zm27-19h10l-5-9z" fill="#f5f5f5"/>
+  <text x="120" y="104" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="800" letter-spacing="5" fill="#f5f5f5">MOTORS</text>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" role="img" aria-labelledby="title desc">
+  <title id="title">ACDelco logo</title>
+  <desc id="desc">ACDelco auto parts brand mark</desc>
+  <rect width="320" height="140" rx="14" fill="#ffffff"/>
+  <text x="160" y="77" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="47" font-weight="900" fill="#254a9b">ACDelco</text>
+  <text x="160" y="103" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="800" letter-spacing="6" fill="#6d84bd">AUTO PARTS</text>
+</svg>

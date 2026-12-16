@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" role="img" aria-labelledby="title desc">
+  <title id="title">Volkswagen logo</title>
+  <desc id="desc">Stylized Volkswagen automotive badge</desc>
+  <circle cx="120" cy="58" r="43" fill="none" stroke="#f5f5f5" stroke-width="7"/>
+  <path d="M83 34h17l20 50 20-50h17l-37 70z" fill="none" stroke="#f5f5f5" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M95 34h50M88 62h64" stroke="#f5f5f5" stroke-width="7" stroke-linecap="round"/>
+</svg>

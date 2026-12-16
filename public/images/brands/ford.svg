@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120" role="img" aria-labelledby="title desc">
+  <title id="title">Ford logo</title>
+  <desc id="desc">Stylized Ford automotive badge</desc>
+  <ellipse cx="120" cy="60" rx="78" ry="36" fill="#1e5aa8" stroke="#ffffff" stroke-width="6"/>
+  <text x="120" y="73" text-anchor="middle" font-family="Georgia, serif" font-size="43" font-weight="900" font-style="italic" fill="#ffffff">Ford</text>
+</svg>
