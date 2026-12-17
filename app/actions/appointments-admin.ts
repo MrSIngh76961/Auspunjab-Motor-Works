@@ -1,12 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { verifyAdminSection, verifyAdminAction } from "@/lib/auth/dal";
+import { verifyAdmin, verifyAdminSection, verifyAdminAction } from "@/lib/auth/dal";
 import { createServiceClient } from "@/lib/supabase/server";
 import { createNotification, notifyAllAdmins } from "@/lib/notifications/create";
 import { getRescheduleHistory, type RescheduleHistoryRecord } from "@/lib/appointments/dal";
 import { SLOT_CAPACITY } from "@/lib/slots/constants";
 import { countActiveAppointments, getAllSlotDefsAdmin, getSlotLabel, isSlotWithinWorkingHours } from "@/lib/slots/dal";
+import { todayInMelbourne } from "@/lib/datetime/melbourne";
+import { EMAIL_RE } from "@/lib/validation";
+import { normalizeRego } from "@/lib/vehicles/rego";
 import { sendEmail } from "@/lib/email/send";
 import {
   appointmentCancelledEmail,
@@ -209,6 +212,7 @@ export async function completeAppointmentWithInvoice(_state: AppointmentActionSt
 
   const appointmentId = String(formData.get("appointmentId") ?? "");
   const amount = Number(formData.get("amount"));
+  const notes = String(formData.get("notes") ?? "").trim();
 
   if (!appointmentId) return { error: "Missing appointment." };
   if (!Number.isFinite(amount) || amount <= 0) return { error: "Enter a valid amount." };
@@ -226,7 +230,7 @@ export async function completeAppointmentWithInvoice(_state: AppointmentActionSt
 
   const { data: invoice, error: invoiceError } = await supabase
     .from("invoices")
-    .insert({ appointment_id: appointmentId, customer_id: appointment.customer_id, amount })
+    .insert({ appointment_id: appointmentId, customer_id: appointment.customer_id, amount, notes: notes || null })
     .select("id, invoice_no")
     .single();
   if (invoiceError || !invoice) return { error: "Appointment completed, but the invoice could not be created. Please add it manually." };
@@ -507,5 +511,140 @@ export async function respondToRescheduleRequest(_state: AppointmentActionState,
   }
 
   revalidateAppointmentPaths();
+  return { success: true };
+}
+
+export async function createAdminAppointment(_state: AppointmentActionState, formData: FormData): Promise<AppointmentActionState> {
+  await verifyAdmin();
+
+  const name = String(formData.get("name") ?? "").trim();
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+  const phone = String(formData.get("phone") ?? "").trim();
+  const registrationNumber = normalizeRego(String(formData.get("registrationNumber") ?? ""));
+  const make = String(formData.get("make") ?? "").trim();
+  const model = String(formData.get("model") ?? "").trim();
+  const year = Number(formData.get("year"));
+  const fuelType = String(formData.get("fuelType") ?? "Petrol");
+  const serviceId = String(formData.get("serviceId") ?? "").trim();
+  const appointmentDate = String(formData.get("appointmentDate") ?? "").trim();
+  const slotKey = String(formData.get("slotKey") ?? "").trim();
+  const notes = String(formData.get("notes") ?? "").trim();
+  const quickBookingId = String(formData.get("quickBookingId") ?? "").trim();
+
+  if (name.length < 2) return { error: "Enter customer full name." };
+  if (!EMAIL_RE.test(email)) return { error: "Enter a valid customer email address." };
+  if (phone.length < 6) return { error: "Enter a valid phone number." };
+  if (!registrationNumber) return { error: "Enter vehicle registration number." };
+  if (!make || !model) return { error: "Enter vehicle make and model." };
+  if (!Number.isInteger(year) || year < 1990 || year > 2099) return { error: "Enter a valid vehicle year." };
+  if (!serviceId) return { error: "Choose a service." };
+  if (!appointmentDate) return { error: "Choose a date." };
+  if (appointmentDate < todayInMelbourne()) return { error: "Choose a date from today onward." };
+  if (!(await getAllSlotDefsAdmin()).some((s) => s.key === slotKey)) return { error: "Choose a time slot." };
+
+  const supabase = createServiceClient();
+
+  const { data: service } = await supabase
+    .from("services")
+    .select("id, title")
+    .eq("id", serviceId)
+    .eq("status", "Active")
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (!service) return { error: "Service not found." };
+
+  if (!(await isSlotWithinWorkingHours(appointmentDate, slotKey))) {
+    return { error: "This slot is outside working hours on the selected date." };
+  }
+
+  const { data: blocked } = await supabase
+    .from("slot_blocks")
+    .select("id")
+    .eq("slot_date", appointmentDate)
+    .eq("slot_key", slotKey)
+    .maybeSingle();
+  if (blocked) return { error: "This slot is blocked on the selected date." };
+
+  if ((await countActiveAppointments(appointmentDate, slotKey)) >= SLOT_CAPACITY) {
+    return { error: "This slot is already full. Please choose another." };
+  }
+
+  const { data: existingUser } = await supabase.from("users").select("id, role").eq("email", email).maybeSingle();
+  if (existingUser && existingUser.role === "admin") {
+    return { error: "An admin email cannot be used as a customer account." };
+  }
+
+  const { data: existingVehicle } = await supabase
+    .from("vehicles")
+    .select("id, customer_id")
+    .eq("registration_number", registrationNumber)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (existingVehicle && (!existingUser || existingVehicle.customer_id !== existingUser.id)) {
+    return { error: "This registration number is already linked to another customer." };
+  }
+
+  let customerId: string;
+  if (existingUser) {
+    customerId = existingUser.id;
+  } else {
+    const { data: createdUser, error: userError } = await supabase
+      .from("users")
+      .insert({ name, email, phone, password_hash: null, role: "customer", email_verified: false })
+      .select("id")
+      .single();
+    if (userError || !createdUser) return { error: "Could not create customer record." };
+    customerId = createdUser.id;
+  }
+
+  let vehicleId: string;
+  if (existingVehicle) {
+    vehicleId = existingVehicle.id;
+  } else {
+    const { data: createdVehicle, error: vehicleError } = await supabase
+      .from("vehicles")
+      .insert({
+        customer_id: customerId,
+        make,
+        model,
+        year,
+        registration_number: registrationNumber,
+        fuel_type: fuelType
+      })
+      .select("id")
+      .single();
+    if (vehicleError || !createdVehicle) return { error: "Could not create vehicle record." };
+    vehicleId = createdVehicle.id;
+  }
+
+  const { error: apptError } = await supabase.from("appointments").insert({
+    customer_id: customerId,
+    vehicle_id: vehicleId,
+    service_id: service.id,
+    appointment_date: appointmentDate,
+    slot_key: slotKey,
+    status: "CONFIRMED",
+    admin_notes: notes || null
+  });
+  if (apptError) return { error: "Could not create the booking. Please try again." };
+
+  if (quickBookingId) {
+    await supabase.from("quick_bookings").update({ status: "Converted" }).eq("id", quickBookingId);
+  }
+
+  const timeLabel = await getSlotLabel(slotKey);
+  const confirmed = await appointmentConfirmedEmail({
+    name,
+    serviceTitle: service.title,
+    dateLabel: formatDate(appointmentDate),
+    timeLabel,
+    appointmentsUrl: `${await getAppUrl()}/account/appointments`
+  });
+  await sendEmail({ to: email, ...confirmed, notificationKey: "appointment_confirmed", userId: customerId });
+
+  revalidateAppointmentPaths();
+  revalidatePath("/admin/quick-bookings");
   return { success: true };
 }

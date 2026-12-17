@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { ChevronLeft, ChevronRight, Lock, LockOpen } from "lucide-react";
+import { ChevronLeft, ChevronRight, Lock, LockOpen, Plus } from "lucide-react";
 import { SectionTitle } from "@/components/admin/admin-pages";
 import { AdminCard } from "@/components/admin/admin-shell";
+import { AdminBookSlotModal, type AdminServiceOption } from "@/components/admin/admin-book-slot-modal";
 import { blockSlot, getMonthAppointmentCounts, getSlotsForDate, unblockSlot } from "@/app/actions/slots";
 import { useCurrentUser } from "@/components/providers/current-user-context";
 import { hasActionAccess } from "@/lib/auth/admin-permissions";
@@ -42,13 +43,15 @@ export function CalendarManager({
   description,
   navTitle,
   initialDate,
-  initialSlots
+  initialSlots,
+  serviceOptions = []
 }: {
   title: string;
   description: string;
   navTitle: string;
   initialDate: string;
   initialSlots: AdminSlotStatus[];
+  serviceOptions?: AdminServiceOption[];
 }) {
   const currentUser = useCurrentUser();
   const canBlock = hasActionAccess(currentUser?.adminRole, currentUser?.permissions, "calendar", "create");
@@ -59,6 +62,7 @@ export function CalendarManager({
   const [loading, startLoading] = useTransition();
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [view, setView] = useState<CalendarView>("month");
+  const [bookingSlotKey, setBookingSlotKey] = useState<string | null>(null);
 
   const initialParsed = useMemo(() => new Date(`${initialDate}T00:00:00`), [initialDate]);
   const [viewYear, setViewYear] = useState(initialParsed.getFullYear());
@@ -343,21 +347,41 @@ export function CalendarManager({
         </div>
 
         <AdminCard className="flex flex-col p-6 xl:overflow-hidden" style={calendarHeight ? { maxHeight: calendarHeight } : undefined}>
-          <p className="shrink-0 text-[11px] font-black tracking-[0.18em] text-[#ff7000] uppercase">Selected date</p>
-          <h3 className="mt-2 shrink-0 text-2xl font-bold">{date}</h3>
+          <div className="flex shrink-0 items-start justify-between gap-2">
+            <div>
+              <p className="text-[11px] font-black tracking-[0.18em] text-[#ff7000] uppercase">Selected date</p>
+              <h3 className="mt-2 text-2xl font-bold">{date}</h3>
+            </div>
+            {serviceOptions.length > 0 && openCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setBookingSlotKey("")}
+                className="inline-flex items-center gap-1 rounded-xl bg-[#ff7000] px-3 py-2 text-xs font-black text-[#17342b] transition hover:bg-[#e05e00]"
+              >
+                <Plus size={14} /> Book
+              </button>
+            )}
+          </div>
           <p className="mt-2 shrink-0 text-xs font-semibold text-[#89968e]">
             {openCount} available · {fullCount} full · {slots.length} total
           </p>
 
           <div className="mt-6 min-h-0 flex-1 space-y-3 overflow-y-auto">
             {loading ? (
-              <p className="text-sm text-[#65776c]">Loading slots...</p>
+              <p className="text-sm text-[#65756c]">Loading slots...</p>
             ) : (
               slots.map((slot) => {
                 const count = slot.appointments.length;
                 const full = count >= slot.capacity;
+                const isAvailable = !slot.outsideHours && !slot.blocked && !full;
                 return (
-                  <div key={slot.key} className="rounded-xl border border-[#e0e9e0] bg-[#f8faf6] px-4 py-3 text-sm">
+                  <div
+                    key={slot.key}
+                    onClick={isAvailable && serviceOptions.length > 0 ? () => setBookingSlotKey(slot.key) : undefined}
+                    className={`rounded-xl border border-[#e0e9e0] bg-[#f8faf6] px-4 py-3 text-sm transition ${
+                      isAvailable && serviceOptions.length > 0 ? "cursor-pointer hover:border-[#ff7000] hover:bg-white" : ""
+                    }`}
+                  >
                     <div className="flex items-center justify-between">
                       <span className="font-bold">{slot.label}</span>
                       {count > 0 ? (
@@ -373,7 +397,7 @@ export function CalendarManager({
                           Closed
                         </span>
                       ) : slot.blocked ? (
-                        <span className="rounded-full bg-[rgba(178,79,74,0.12)] px-3 py-1 text-[11px] font-bold text-[#b24f43]">
+                        <span className="rounded-full bg-[rgba(178,79,74,0.12)] text-[#b24f43] px-3 py-1 text-[11px] font-bold">
                           Blocked
                         </span>
                       ) : (
@@ -395,16 +419,38 @@ export function CalendarManager({
                       </div>
                     ) : slot.outsideHours ? (
                       <p className="mt-2 text-xs text-[#89968e]">Outside working hours for this day.</p>
-                    ) : (slot.blocked ? canUnblock : canBlock) ? (
-                      <button
-                        disabled={pendingKey === slot.key}
-                        onClick={() => (slot.blocked ? handleUnblock(slot) : handleBlock(slot))}
-                        className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[#ff7000] disabled:opacity-40"
-                      >
-                        {slot.blocked ? <LockOpen size={13} /> : <Lock size={13} />}
-                        {pendingKey === slot.key ? "Updating..." : slot.blocked ? "Unblock slot" : "Block slot"}
-                      </button>
-                    ) : null}
+                    ) : (
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        {isAvailable && serviceOptions.length > 0 ? (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setBookingSlotKey(slot.key);
+                            }}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#2f8a55] hover:underline"
+                          >
+                            Book slot &rarr;
+                          </button>
+                        ) : (
+                          <span />
+                        )}
+                        {(slot.blocked ? canUnblock : canBlock) && (
+                          <button
+                            disabled={pendingKey === slot.key}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (slot.blocked) handleUnblock(slot);
+                              else handleBlock(slot);
+                            }}
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#ff7000] disabled:opacity-40"
+                          >
+                            {slot.blocked ? <LockOpen size={13} /> : <Lock size={13} />}
+                            {pendingKey === slot.key ? "Updating..." : slot.blocked ? "Unblock slot" : "Block slot"}
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 );
               })
@@ -412,6 +458,19 @@ export function CalendarManager({
           </div>
         </AdminCard>
       </div>
+
+      {bookingSlotKey !== null && (
+        <AdminBookSlotModal
+          initialDate={date}
+          initialSlotKey={bookingSlotKey || undefined}
+          serviceOptions={serviceOptions}
+          onClose={() => setBookingSlotKey(null)}
+          onBooked={() => {
+            refresh(date);
+            getMonthAppointmentCounts(viewYear, viewMonth).then(setMonthCounts);
+          }}
+        />
+      )}
     </>
   );
 }

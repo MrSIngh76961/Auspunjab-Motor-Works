@@ -1464,6 +1464,15 @@ function InvoiceDetailModal({
   canDelete: boolean;
 }) {
   const [paymentMethod, setPaymentMethod] = useState("");
+  const [splitMode, setSplitMode] = useState(false);
+  const [splits, setSplits] = useState<{ paymentMethod: string; amount: string }[]>(() => {
+    const first = Math.round((invoice.amount / 2) * 100) / 100;
+    const second = Math.round((invoice.amount - first) * 100) / 100;
+    return [
+      { paymentMethod: "Cash", amount: first.toFixed(2) },
+      { paymentMethod: "Card", amount: second.toFixed(2) }
+    ];
+  });
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -1491,12 +1500,44 @@ function InvoiceDetailModal({
     });
   }
 
+  const splitTotalCents = splits.reduce((sum, s) => sum + Math.round((Number(s.amount) || 0) * 100), 0);
+  const invoiceCents = Math.round(invoice.amount * 100);
+  const splitRemainingCents = invoiceCents - splitTotalCents;
+  const splitsValid =
+    splits.length >= 2 &&
+    splits.every((s) => PAYMENT_METHODS.includes(s.paymentMethod) && Number.isFinite(Number(s.amount)) && Number(s.amount) > 0) &&
+    splitRemainingCents === 0;
+
+  function updateSplit(index: number, patch: Partial<{ paymentMethod: string; amount: string }>) {
+    setSplits((prev) => prev.map((row, idx) => (idx === index ? { ...row, ...patch } : row)));
+  }
+
+  function addSplitRow() {
+    if (splits.length >= 4) return;
+    const remaining = Math.max(0, splitRemainingCents / 100);
+    setSplits((prev) => [...prev, { paymentMethod: "Cash", amount: remaining > 0 ? remaining.toFixed(2) : "" }]);
+  }
+
+  function removeSplitRow(index: number) {
+    if (splits.length <= 2) return;
+    setSplits((prev) => prev.filter((_, idx) => idx !== index));
+  }
+
   function recordPayment() {
-    if (!paymentMethod) return;
+    if (splitMode) {
+      if (!splitsValid) return;
+    } else if (!paymentMethod) {
+      return;
+    }
     setPending(true);
+    setError(null);
     const fd = new FormData();
     fd.set("invoiceId", invoice.id);
-    fd.set("paymentMethod", paymentMethod);
+    if (splitMode) {
+      fd.set("splits", JSON.stringify(splits.map((s) => ({ paymentMethod: s.paymentMethod, amount: Number(s.amount) }))));
+    } else {
+      fd.set("paymentMethod", paymentMethod);
+    }
     startTransition(async () => {
       const result = await markInvoicePaid(undefined, fd);
       setPending(false);
@@ -1681,22 +1722,111 @@ function InvoiceDetailModal({
             canUpdate &&
             invoice.status === "OUTSTANDING" && (
               <div className="space-y-3">
-                <label className="block text-sm font-bold">
-                  Payment method
-                  <select
-                    value={paymentMethod}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="mt-2 w-full rounded-xl border border-[#d8e3d9] bg-white px-4 py-3 text-sm outline-none focus:border-[#ff7000]"
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSplitMode(false)}
+                    className={`flex-1 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                      !splitMode ? "bg-[#193b2e] text-[var(--gold)]" : "border border-[#d8e3d9] bg-white text-[#62766b]"
+                    }`}
                   >
-                    <option value="">Choose how the customer paid</option>
-                    {PAYMENT_METHODS.map((m) => (
-                      <option key={m} value={m}>
-                        {m}
-                      </option>
+                    Single payment
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSplitMode(true)}
+                    className={`flex-1 rounded-xl px-3 py-2 text-xs font-bold transition ${
+                      splitMode ? "bg-[#193b2e] text-[var(--gold)]" : "border border-[#d8e3d9] bg-white text-[#62766b]"
+                    }`}
+                  >
+                    Split payment
+                  </button>
+                </div>
+
+                {!splitMode ? (
+                  <label className="block text-sm font-bold">
+                    Payment method
+                    <select
+                      value={paymentMethod}
+                      onChange={(e) => setPaymentMethod(e.target.value)}
+                      className="mt-2 w-full rounded-xl border border-[#d8e3d9] bg-white px-4 py-3 text-sm outline-none focus:border-[#ff7000]"
+                    >
+                      <option value="">Choose how the customer paid</option>
+                      {PAYMENT_METHODS.map((m) => (
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : (
+                  <div className="space-y-2.5 rounded-xl border border-[#d8e3d9] bg-[#f8faf6] p-3">
+                    {splits.map((row, idx) => (
+                      <div key={idx} className="flex items-center gap-2">
+                        <select
+                          value={row.paymentMethod}
+                          onChange={(e) => updateSplit(idx, { paymentMethod: e.target.value })}
+                          className="flex-1 rounded-xl border border-[#d8e3d9] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#ff7000]"
+                        >
+                          {PAYMENT_METHODS.map((m) => (
+                            <option key={m} value={m}>
+                              {m}
+                            </option>
+                          ))}
+                        </select>
+                        <div className="relative w-32">
+                          <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-xs font-bold text-[#65756c]">
+                            $
+                          </span>
+                          <input
+                            type="number"
+                            min="0.01"
+                            step="0.01"
+                            value={row.amount}
+                            onChange={(e) => updateSplit(idx, { amount: e.target.value })}
+                            placeholder="0.00"
+                            className="w-full rounded-xl border border-[#d8e3d9] bg-white py-2.5 pr-3 pl-6 text-sm outline-none focus:border-[#ff7000]"
+                          />
+                        </div>
+                        {splits.length > 2 && (
+                          <button
+                            type="button"
+                            onClick={() => removeSplitRow(idx)}
+                            aria-label="Remove split"
+                            className="rounded-lg px-2 py-2 text-xs font-bold text-red-600 hover:bg-red-50"
+                          >
+                            ✕
+                          </button>
+                        )}
+                      </div>
                     ))}
-                  </select>
-                </label>
-                <button onClick={recordPayment} disabled={pending || !paymentMethod} className={`${buttonClass} w-full`}>
+
+                    <div className="flex items-center justify-between pt-1 text-xs">
+                      <span
+                        className={`font-bold ${
+                          splitRemainingCents === 0 ? "text-[#2f8a55]" : "text-red-600"
+                        }`}
+                      >
+                        {splitRemainingCents === 0
+                          ? `Total matched: $${invoice.amount.toFixed(2)}`
+                          : splitRemainingCents > 0
+                            ? `Remaining: $${(splitRemainingCents / 100).toFixed(2)}`
+                            : `Over by: $${(Math.abs(splitRemainingCents) / 100).toFixed(2)}`}
+                      </span>
+                      {splits.length < 4 && (
+                        <button type="button" onClick={addSplitRow} className="font-bold text-[#ff7000] hover:underline">
+                          + Add split
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                <button
+                  onClick={recordPayment}
+                  disabled={pending || (splitMode ? !splitsValid : !paymentMethod)}
+                  className={`${buttonClass} w-full`}
+                >
                   {pending ? "Recording..." : "Record payment & mark paid"}
                 </button>
               </div>

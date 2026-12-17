@@ -6,7 +6,9 @@ import { SectionTitle, Status } from "@/components/admin/admin-pages";
 import { AdminCard } from "@/components/admin/admin-shell";
 import { Pagination, PAGE_SIZE } from "@/components/ui/pagination";
 import { Modal } from "@/components/ui/modal";
+import { AdminBookSlotModal, type AdminServiceOption } from "@/components/admin/admin-book-slot-modal";
 import { updateQuickBookingStatus } from "@/app/actions/quick-bookings-admin";
+import { todayInMelbourne } from "@/lib/datetime/melbourne";
 import { useCurrentUser } from "@/components/providers/current-user-context";
 import { hasActionAccess } from "@/lib/auth/admin-permissions";
 import type { QuickBookingRecord } from "@/lib/quick-bookings/dal";
@@ -32,12 +34,14 @@ export function QuickBookingsManager({
   title,
   description,
   navTitle,
-  quickBookings
+  quickBookings,
+  serviceOptions = []
 }: {
   title: string;
   description: string;
   navTitle: string;
   quickBookings: QuickBookingRecord[];
+  serviceOptions?: AdminServiceOption[];
 }) {
   const currentUser = useCurrentUser();
   const canUpdate = hasActionAccess(currentUser?.adminRole, currentUser?.permissions, "quick-bookings", "update");
@@ -46,6 +50,7 @@ export function QuickBookingsManager({
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<QuickBookingRecord | null>(null);
+  const [bookingTarget, setBookingTarget] = useState<QuickBookingRecord | null>(null);
 
   const q = search.trim().toLowerCase();
 
@@ -128,16 +133,36 @@ export function QuickBookingsManager({
                     <td className="px-6 py-5 text-sm font-bold">{q.name}</td>
                     <td className="px-4 py-5 text-sm text-[#65776c]">{q.phone}</td>
                     <td className="px-4 py-5 text-sm text-[#65776c]">{q.service_hint ?? "—"}</td>
-                    <td className="px-4 py-5 text-sm text-[#65776c]">{formatDate(q.preferred_date)}</td>
+                    <td className="px-4 py-5 text-sm text-[#65776c]">
+                      {serviceOptions.length > 0 && q.status !== "Converted" ? (
+                        <button
+                          type="button"
+                          onClick={() => setBookingTarget(q)}
+                          className="font-semibold text-[#ff7000] hover:underline"
+                          title="Click to book a slot for this enquiry"
+                        >
+                          {q.preferred_date ? formatDate(q.preferred_date) : "Pick slot"}
+                        </button>
+                      ) : (
+                        formatDate(q.preferred_date)
+                      )}
+                    </td>
                     <td className="px-4 py-5">
                       <Status value={q.status} />
                     </td>
                     <td className="px-6 py-5">
-                      {canUpdate && (
-                        <button onClick={() => setSelected(q)} className="text-xs font-bold text-[#ff7000]">
-                          Manage
-                        </button>
-                      )}
+                      <div className="flex items-center gap-3">
+                        {serviceOptions.length > 0 && q.status !== "Converted" && (
+                          <button type="button" onClick={() => setBookingTarget(q)} className="text-xs font-bold text-[#2f8a55] hover:underline">
+                            Book slot
+                          </button>
+                        )}
+                        {canUpdate && (
+                          <button onClick={() => setSelected(q)} className="text-xs font-bold text-[#ff7000]">
+                            Manage
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -148,12 +173,47 @@ export function QuickBookingsManager({
         <Pagination page={currentPage} totalItems={filtered.length} onChange={setPage} />
       </AdminCard>
 
-      {selected && <QuickBookingDetailModal quickBooking={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <QuickBookingDetailModal
+          quickBooking={selected}
+          canBook={serviceOptions.length > 0}
+          onBook={() => {
+            const target = selected;
+            setSelected(null);
+            setBookingTarget(target);
+          }}
+          onClose={() => setSelected(null)}
+        />
+      )}
+
+      {bookingTarget && (
+        <AdminBookSlotModal
+          initialDate={bookingTarget.preferred_date || todayInMelbourne()}
+          serviceOptions={serviceOptions}
+          prefill={{
+            name: bookingTarget.name,
+            phone: bookingTarget.phone,
+            serviceHint: bookingTarget.service_hint ?? undefined,
+            quickBookingId: bookingTarget.id
+          }}
+          onClose={() => setBookingTarget(null)}
+        />
+      )}
     </>
   );
 }
 
-function QuickBookingDetailModal({ quickBooking, onClose }: { quickBooking: QuickBookingRecord; onClose: () => void }) {
+function QuickBookingDetailModal({
+  quickBooking,
+  canBook,
+  onBook,
+  onClose
+}: {
+  quickBooking: QuickBookingRecord;
+  canBook: boolean;
+  onBook: () => void;
+  onClose: () => void;
+}) {
   const [status, setStatus] = useState(quickBooking.status);
   const [adminNotes, setAdminNotes] = useState(quickBooking.admin_notes ?? "");
   const [pending, setPending] = useState(false);
@@ -228,8 +288,13 @@ function QuickBookingDetailModal({ quickBooking, onClose }: { quickBooking: Quic
                 Mark Contacted
               </button>
             )}
+            {status !== "Converted" && canBook && (
+              <button type="button" onClick={onBook} disabled={pending} className={buttonClass}>
+                Book &amp; Convert
+              </button>
+            )}
             {status !== "Converted" && (
-              <button onClick={() => save("Converted")} disabled={pending} className={buttonClass}>
+              <button onClick={() => save("Converted")} disabled={pending} className={canBook ? secondaryClass : buttonClass}>
                 Mark Converted
               </button>
             )}

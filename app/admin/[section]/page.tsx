@@ -80,8 +80,8 @@ export default async function AdminSectionPage({ params }: { params: Promise<{ s
   if (section === "calendar") {
     await verifyAdminSection("calendar");
     const today = todayInMelbourne();
-    const slots = await getSlotStatusForDateAdmin(today);
-    return <AdminSection section={section} initialDate={today} slots={slots} />;
+    const [slots, serviceOptions] = await Promise.all([getSlotStatusForDateAdmin(today), getActiveServiceOptions()]);
+    return <AdminSection section={section} initialDate={today} slots={slots} serviceOptions={serviceOptions} />;
   }
 
   if (section === "offers") {
@@ -98,8 +98,8 @@ export default async function AdminSectionPage({ params }: { params: Promise<{ s
 
   if (section === "quick-bookings") {
     await verifyAdminSection("quick-bookings");
-    const quickBookings = await getAllQuickBookings();
-    return <AdminSection section={section} quickBookings={quickBookings} />;
+    const [quickBookings, serviceOptions] = await Promise.all([getAllQuickBookings(), getActiveServiceOptions()]);
+    return <AdminSection section={section} quickBookings={quickBookings} serviceOptions={serviceOptions} />;
   }
 
   if (section === "messages") {

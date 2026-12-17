@@ -80,9 +80,31 @@ export async function markInvoicePaid(_state: InvoiceActionState, formData: Form
 
   const invoiceId = String(formData.get("invoiceId") ?? "");
   const paymentMethod = String(formData.get("paymentMethod") ?? "");
+  const rawSplits = String(formData.get("splits") ?? "").trim();
 
   if (!invoiceId) return { error: "Missing invoice." };
-  if (!PAYMENT_METHODS.includes(paymentMethod)) return { error: "Choose a payment method." };
+
+  let parsedSplits: { paymentMethod: string; amount: number }[] | null = null;
+  if (rawSplits) {
+    try {
+      const candidate = JSON.parse(rawSplits);
+      if (!Array.isArray(candidate) || candidate.length < 2 || candidate.length > 4) {
+        return { error: "Split payment must have between 2 and 4 parts." };
+      }
+      parsedSplits = candidate.map((row) => ({
+        paymentMethod: String(row?.paymentMethod ?? ""),
+        amount: Math.round(Number(row?.amount) * 100) / 100
+      }));
+      for (const row of parsedSplits) {
+        if (!PAYMENT_METHODS.includes(row.paymentMethod)) return { error: "Choose a valid payment method for every split." };
+        if (!Number.isFinite(row.amount) || row.amount <= 0) return { error: "Each split amount must be greater than $0.00." };
+      }
+    } catch {
+      return { error: "Invalid split payment details." };
+    }
+  } else if (!PAYMENT_METHODS.includes(paymentMethod)) {
+    return { error: "Choose a payment method." };
+  }
 
   const supabase = createServiceClient();
   const { data: invoice } = await supabase
@@ -94,12 +116,24 @@ export async function markInvoicePaid(_state: InvoiceActionState, formData: Form
   if (invoice.doc_type === "QUOTE") return { error: "A quotation can't be marked paid — convert it to an invoice first." };
   if (invoice.status === "PAID") return { error: "This invoice has already been paid." };
 
-  const { error: transactionError } = await supabase.from("transactions").insert({
-    invoice_id: invoiceId,
-    amount: invoice.amount,
-    payment_method: paymentMethod
-  });
+  const invoiceCents = Math.round(Number(invoice.amount) * 100);
+  if (parsedSplits) {
+    const splitCents = parsedSplits.reduce((sum, s) => sum + Math.round(s.amount * 100), 0);
+    if (splitCents !== invoiceCents) {
+      return { error: `Split amounts must add up to $${Number(invoice.amount).toFixed(2)}.` };
+    }
+  }
+
+  const transactionRows = parsedSplits
+    ? parsedSplits.map((s) => ({ invoice_id: invoiceId, amount: s.amount, payment_method: s.paymentMethod }))
+    : [{ invoice_id: invoiceId, amount: invoice.amount, payment_method: paymentMethod }];
+
+  const { error: transactionError } = await supabase.from("transactions").insert(transactionRows);
   if (transactionError) return { error: "Could not record the payment. Please try again." };
+
+  const methodSummary = parsedSplits
+    ? parsedSplits.map((s) => `${s.paymentMethod} ($${s.amount.toFixed(2)})`).join(" + ")
+    : paymentMethod;
 
   const { error: invoiceError } = await supabase
     .from("invoices")
@@ -112,7 +146,7 @@ export async function markInvoicePaid(_state: InvoiceActionState, formData: Form
       userId: invoice.customer_id,
       category: "Invoices",
       title: "Payment received",
-      message: `We've received your payment of $${Number(invoice.amount).toFixed(2)} (${paymentMethod}). Thank you.`
+      message: `We've received your payment of $${Number(invoice.amount).toFixed(2)} (${methodSummary}). Thank you.`
     });
   }
 
@@ -122,7 +156,7 @@ export async function markInvoicePaid(_state: InvoiceActionState, formData: Form
       name: customer.name,
       invoiceNumber: `INV-${invoice.invoice_no}`,
       amountLabel: `$${Number(invoice.amount).toFixed(2)}`,
-      paymentMethod,
+      paymentMethod: methodSummary,
       invoicesUrl: `${await getAppUrl()}/account/invoices?focus=${invoice.id}`
     });
     await sendEmail({ to: customer.email, ...receiptEmail, notificationKey: "payment_receipt", userId: invoice.customer_id });
@@ -131,7 +165,7 @@ export async function markInvoicePaid(_state: InvoiceActionState, formData: Form
   await notifyAllAdmins({
     category: "Invoices",
     title: "Payment received",
-    message: `${customer?.name ?? "A customer"} paid $${Number(invoice.amount).toFixed(2)} via ${paymentMethod} for INV-${invoice.invoice_no}.`,
+    message: `${customer?.name ?? "A customer"} paid $${Number(invoice.amount).toFixed(2)} via ${methodSummary} for INV-${invoice.invoice_no}.`,
     notificationKey: "payment_received",
     actionPath: "/admin/transactions",
     resource: "invoices"

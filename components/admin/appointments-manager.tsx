@@ -459,6 +459,7 @@ function InProgressActions({ appointment, onDone }: { appointment: AdminAppointm
   const [pending, setPending] = useState(false);
   const [enteringAmount, setEnteringAmount] = useState(false);
   const [amount, setAmount] = useState("");
+  const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   function complete() {
@@ -467,6 +468,7 @@ function InProgressActions({ appointment, onDone }: { appointment: AdminAppointm
     const fd = new FormData();
     fd.set("appointmentId", appointment.id);
     fd.set("amount", amount);
+    if (notes.trim()) fd.set("notes", notes.trim());
     startTransition(async () => {
       const result = await completeAppointmentWithInvoice(undefined, fd);
       setPending(false);
@@ -494,6 +496,16 @@ function InProgressActions({ appointment, onDone }: { appointment: AdminAppointm
                 className="w-full rounded-xl border border-[#d8e3d9] bg-white py-3 pr-4 pl-8 text-sm outline-none focus:border-[#ff7000]"
               />
             </div>
+          </label>
+          <label className="block text-sm font-bold">
+            Description / Notes <span className="font-normal text-[#89968e]">(optional)</span>
+            <textarea
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows={3}
+              placeholder="Work performed, parts replaced, or notes for the invoice"
+              className="mt-2 w-full rounded-xl border border-[#d8e3d9] bg-white px-4 py-3 text-sm font-normal outline-none focus:border-[#ff7000]"
+            />
           </label>
           <p className="text-xs text-[#89968e]">An invoice for this amount will be created automatically.</p>
           <div className="flex gap-3">

@@ -177,7 +177,12 @@ export function AdminDashboard({
       [Clock3, "Pending appointments", String(pendingAppointments.length), "Needs attention"],
       [Users, "Customers", customerCount.toLocaleString(), "Registered accounts"],
       [CarServiceIcon, "Vehicles serviced", String(vehiclesServiced), "Distinct vehicles completed"],
-      [FileText, "Outstanding invoices", `$${outstandingAmount.toFixed(2)}`, `${outstandingInvoices.length} invoices`],
+      [
+        FileText,
+        "Outstanding invoices",
+        isStaff ? String(outstandingInvoices.length) : `$${outstandingAmount.toFixed(2)}`,
+        isStaff ? "Unpaid invoices" : `${outstandingInvoices.length} invoices`
+      ],
       [WalletCards, "Revenue", `$${revenue.toFixed(2)}`, "From paid invoices"]
     ] as const
   ).filter(([, label]) => KPI_VISIBILITY[label] !== false);
@@ -749,7 +754,13 @@ export function AdminSection({
   if (section === "quick-bookings") {
     return (
       <AdminShell section={section} title={title} eyebrow={navTitle}>
-        <QuickBookingsManager title={title} description={description} navTitle={navTitle} quickBookings={quickBookings ?? []} />
+        <QuickBookingsManager
+          title={title}
+          description={description}
+          navTitle={navTitle}
+          quickBookings={quickBookings ?? []}
+          serviceOptions={serviceOptions ?? []}
+        />
       </AdminShell>
     );
   }
@@ -779,6 +790,7 @@ export function AdminSection({
           navTitle={navTitle}
           initialDate={initialDate ?? todayInMelbourne()}
           initialSlots={slots ?? []}
+          serviceOptions={serviceOptions ?? []}
         />
       </AdminShell>
     );
