@@ -33,15 +33,23 @@ export async function ServiceOverview({ services }: { services: Service[] }) {
         </div>
 
         {/* Service Cards Grid */}
-        <Stagger className="mb-16 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Stagger className="mb-16 mt-6 grid gap-x-6 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
           {services.map((service, index) => {
             const Icon = icons[index % icons.length];
 
             return (
               <StaggerItem key={service.slug}>
-                <article className="group relative h-full overflow-hidden rounded-[24px] border border-[rgba(201,148,35,0.4)] shadow-[0_16px_48px_rgba(52,34,10,0.12)] transition duration-500 hover:-translate-y-2 hover:border-[var(--gold)]/70 hover:shadow-[0_30px_86px_rgba(52,34,10,0.22)]">
+                <article className="group relative flex h-full flex-col rounded-[24px] border border-[rgba(201,148,35,0.4)] shadow-[0_16px_48px_rgba(52,34,10,0.12)] transition duration-500 hover:-translate-y-2 hover:border-[var(--gold)]/70 hover:shadow-[0_30px_86px_rgba(52,34,10,0.22)]">
+                  {/* Top-Center Floating Icon Circle */}
+                  <span
+                    className="absolute left-1/2 z-20 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full border-2 border-[var(--gold)] bg-[var(--charcoal)] text-[var(--gold)] shadow-[0_8px_24px_rgba(0,0,0,0.25)] transition duration-300 group-hover:scale-110 group-hover:bg-[var(--gold)] group-hover:text-[var(--charcoal)] group-hover:shadow-[0_0_34px_rgba(201,148,35,0.35)]"
+                    style={{ top: "-24px" }}
+                  >
+                    <Icon size={22} />
+                  </span>
+
                   {/* Image Container */}
-                  <div className="relative aspect-video overflow-hidden bg-[#1a2f2a]">
+                  <div className="relative aspect-video overflow-hidden rounded-t-[23px] bg-[#1a2f2a]">
                     <Image
                       src={service.image}
                       alt={`${service.title} at ${name}`}
@@ -51,15 +59,10 @@ export async function ServiceOverview({ services }: { services: Service[] }) {
                     />
                     {/* Dark overlay */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-
-                    {/* Icon Circle */}
-                    <span className="absolute bottom-4 left-4 flex h-12 w-12 items-center justify-center rounded-full border-2 border-[var(--gold)] bg-[rgba(201,148,35,0.15)] text-[var(--gold)] transition duration-300 group-hover:scale-110 group-hover:bg-[var(--gold)] group-hover:text-[var(--charcoal)] group-hover:shadow-[0_0_34px_rgba(201,148,35,0.35)]">
-                      <Icon size={22} />
-                    </span>
                   </div>
 
                   {/* Content */}
-                  <div className="relative bg-gradient-to-b from-[#f5f0e8] to-[#ede6dd] p-6">
+                  <div className="relative flex-1 rounded-b-[23px] bg-gradient-to-b from-[#f5f0e8] to-[#ede6dd] p-6">
                     <h3 className="text-lg font-bold tracking-[-0.02em] text-[var(--charcoal)] uppercase">{service.title}</h3>
                     <p className="mt-3 text-sm leading-6 text-black/68">{service.description}</p>
 

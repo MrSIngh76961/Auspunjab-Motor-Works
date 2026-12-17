@@ -12,8 +12,9 @@ const trustPoints = [
 
 const tickerItems = [
   <>
-    FIRST 20 CUSTOMERS <i className="not-italic text-white/40">•</i> <strong className="text-lg text-[var(--gold)]">20% OFF</strong>{" "}
-    <i className="not-italic text-white/40">•</i> BOOK THROUGH CUSTOMER PORTAL <i className="not-italic text-white/40">→</i>
+    DEALER-LEVEL DIAGNOSTICS <i className="not-italic text-white/40">•</i>{" "}
+    <strong className="text-lg text-[var(--gold)]">GENUINE PARTS</strong>{" "}
+    <i className="not-italic text-white/40">•</i> BOOK ONLINE IN SECONDS <i className="not-italic text-white/40">→</i>
   </>,
   <>
     PREMIUM SERVICE <i className="not-italic text-white/40">•</i> EXPERT WORKMANSHIP <i className="not-italic text-white/40">•</i>{" "}
@@ -83,31 +84,32 @@ export function HomeHero() {
             </div>
           </Reveal>
         </div>
-
-        {/* Launch offer ticker */}
-        <Reveal
-          delay={0.2}
-          className="mt-14 flex items-stretch overflow-hidden rounded-[18px] border border-[rgba(255,112,0,0.3)] bg-[#06110fe8] backdrop-blur-xl md:-mx-[2%] lg:-mx-[3%]"
-        >
-          <div className="hidden shrink-0 items-center gap-2 border-r border-white/10 px-6 text-[10px] font-black tracking-[0.2em] text-[var(--gold-bright)] uppercase sm:flex">
-            ✦ Launch offer
-          </div>
-          <div className="brand-marquee relative flex-1 overflow-hidden py-5" style={{ ["--brand-marquee-duration" as string]: "18s" }}>
-            <div className="brand-marquee-track flex w-max items-center">
-              {tickerLoop.map((item, index) => (
-                <span key={index} className="shrink-0 px-8 text-xs font-extrabold whitespace-nowrap text-white uppercase sm:text-sm">
-                  {item}
-                </span>
-              ))}
-            </div>
-          </div>
-        </Reveal>
       </div>
 
-      {/* Stats Section - Overlay */}
-      {/* Stats Section - Overlay */}
+      {/* Stats & Workshop Promise Section - Bottom Overlay */}
       <div className="relative border-t border-[rgba(255,112,0,0.2)] bg-[#030907]/95 shadow-[0_-10px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl">
-        <div className="container-pad grid gap-6 py-8 md:grid-cols-2 md:py-10 xl:grid-cols-4">
+        {/* Workshop promise ticker */}
+        <div className="container-pad pt-6">
+          <Reveal
+            delay={0.2}
+            className="flex items-stretch overflow-hidden rounded-[18px] border border-[rgba(255,112,0,0.3)] bg-[#06110fe8] backdrop-blur-xl"
+          >
+            <div className="hidden shrink-0 items-center gap-2 border-r border-white/10 px-6 text-[10px] font-black tracking-[0.2em] text-[var(--gold-bright)] uppercase sm:flex">
+              ✦ Workshop promise
+            </div>
+            <div className="brand-marquee relative flex-1 overflow-hidden py-4" style={{ ["--brand-marquee-duration" as string]: "18s" }}>
+              <div className="brand-marquee-track flex w-max items-center">
+                {tickerLoop.map((item, index) => (
+                  <span key={index} className="shrink-0 px-8 text-xs font-extrabold whitespace-nowrap text-white uppercase sm:text-sm">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+        </div>
+
+        <div className="container-pad grid gap-6 py-6 md:grid-cols-2 md:py-8 xl:grid-cols-4">
           {stats.map((stat) => {
             const Icon = stat.icon;
             return (

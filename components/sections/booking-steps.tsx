@@ -79,20 +79,24 @@ export function BookingSteps() {
         </div>
 
         {/* Steps */}
-        <Stagger className="mb-16 grid gap-4 md:grid-cols-5 lg:gap-3">
+        <Stagger className="mb-16 mt-8 grid gap-x-4 gap-y-12 md:grid-cols-5 lg:gap-x-3">
           {steps.map((step, index) => {
             const Icon = step.icon;
             return (
               <StaggerItem key={step.title}>
-                <div className="group relative h-full overflow-hidden rounded-[24px] border border-[rgba(201,148,35,0.6)] bg-gradient-to-br from-[rgba(201,148,35,0.08)] to-[rgba(201,148,35,0.02)] p-4 transition duration-500 hover:-translate-y-2 hover:border-[rgba(201,148,35,0.95)] hover:from-[rgba(201,148,35,0.18)] hover:to-[rgba(201,148,35,0.07)] hover:shadow-[0_28px_76px_rgba(0,0,0,0.34)] md:p-5">
+                <div
+                  className="group relative h-full rounded-[24px] border border-[rgba(201,148,35,0.6)] bg-gradient-to-br from-[rgba(201,148,35,0.08)] to-[rgba(201,148,35,0.02)] px-4 pb-4 transition duration-500 hover:-translate-y-2 hover:border-[rgba(201,148,35,0.95)] hover:from-[rgba(201,148,35,0.18)] hover:to-[rgba(201,148,35,0.07)] hover:shadow-[0_28px_76px_rgba(0,0,0,0.34)] md:px-5 md:pb-5"
+                  style={{ paddingTop: "3.25rem" }}
+                >
                   {/* Top accent line */}
-                  <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--gold)] to-transparent opacity-0 transition duration-300 group-hover:opacity-100" />
+                  <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[var(--gold)] to-transparent opacity-0 transition duration-300 group-hover:opacity-100" />
 
-                  {/* Icon */}
-                  <div className="mb-4 flex justify-center">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-[var(--gold)] bg-transparent text-[var(--gold)] transition duration-300 group-hover:scale-110 group-hover:bg-[var(--gold)] group-hover:text-[#0f1f1c] group-hover:shadow-[0_0_34px_rgba(201,148,35,0.36)]">
-                      <Icon size={28} />
-                    </div>
+                  {/* Top-Center Floating Icon */}
+                  <div
+                    className="absolute left-1/2 z-10 flex h-16 w-16 -translate-x-1/2 items-center justify-center rounded-full border-2 border-[var(--gold)] bg-[var(--charcoal)] text-[var(--gold)] shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition duration-300 group-hover:scale-110 group-hover:bg-[var(--gold)] group-hover:text-[#0f1f1c] group-hover:shadow-[0_0_34px_rgba(201,148,35,0.36)]"
+                    style={{ top: "-32px" }}
+                  >
+                    <Icon size={28} />
                   </div>
 
                   {/* Step number */}
