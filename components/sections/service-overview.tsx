@@ -62,20 +62,28 @@ export async function ServiceOverview({ services }: { services: Service[] }) {
                   </div>
 
                   {/* Content */}
-                  <div className="relative flex-1 rounded-b-[23px] bg-gradient-to-b from-[#f5f0e8] to-[#ede6dd] p-6">
-                    <h3 className="text-lg font-bold tracking-[-0.02em] text-[var(--charcoal)] uppercase">{service.title}</h3>
-                    <p className="mt-3 text-sm leading-6 text-black/68">{service.description}</p>
+                  <div
+                    className="relative flex-1 rounded-b-[23px] bg-gradient-to-b from-[#f5f0e8] to-[#ede6dd] px-6 pb-6 transition duration-500 group-hover:from-[#10251f] group-hover:to-[#0a1814]"
+                    style={{ paddingTop: "2.25rem" }}
+                  >
+                    <h3
+                      className="absolute left-1/2 z-10 max-w-[calc(100%-2rem)] -translate-x-1/2 truncate rounded-full border border-[rgba(201,148,35,0.45)] bg-[#f5f0e8] px-5 py-2 text-center text-sm font-bold tracking-[-0.01em] text-[var(--charcoal)] uppercase shadow-[0_8px_20px_rgba(52,34,10,0.12)] transition duration-300 group-hover:border-[var(--gold)] group-hover:bg-[var(--gold)] group-hover:text-[var(--charcoal)] group-hover:shadow-[0_10px_28px_rgba(255,112,0,0.3)] sm:text-base"
+                      style={{ top: "-20px" }}
+                    >
+                      {service.title}
+                    </h3>
+                    <p className="text-sm leading-6 text-black/68 transition duration-500 group-hover:text-white/85">{service.description}</p>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-[rgba(201,148,35,0.2)] pt-4 text-xs font-bold">
+                    <div className="mt-5 flex items-center justify-between border-t border-[rgba(201,148,35,0.2)] pt-4 text-xs font-bold transition duration-500 group-hover:border-white/15">
                       <span className="text-[var(--gold)]">From {formatCurrency(service.priceFrom)}</span>
-                      <span className="inline-flex items-center gap-1 text-black/60">
+                      <span className="inline-flex items-center gap-1 text-black/60 transition duration-500 group-hover:text-white/75">
                         <Clock size={14} /> {service.duration}
                       </span>
                     </div>
 
                     <a
                       href={`/services/${service.slug}`}
-                      className="mt-4 inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] text-[var(--gold)] uppercase transition duration-300 hover:gap-3 hover:text-[var(--charcoal)]"
+                      className="mt-4 inline-flex items-center gap-2 text-[11px] font-bold tracking-[0.1em] text-[var(--gold)] uppercase transition duration-300 hover:gap-3 group-hover:text-white"
                     >
                       Learn more <ArrowRight size={14} />
                     </a>

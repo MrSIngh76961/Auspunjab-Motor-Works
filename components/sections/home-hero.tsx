@@ -42,7 +42,27 @@ export function HomeHero() {
         backgroundAttachment: "fixed"
       }}
     >
-      <div className="container-pad relative px-[4%] pt-24 pb-24 md:px-[6%] md:pt-50 lg:px-[7%] md:pb-32">
+      {/* Top Workshop Promise Strip (positioned right below fixed Navbar) */}
+      <div className="relative z-20 pt-[72px] md:pt-[114px]">
+        <div className="border-y border-[rgba(255,112,0,0.25)] bg-[#06110fe8] backdrop-blur-xl">
+          <div className="flex items-stretch overflow-hidden">
+            <div className="hidden shrink-0 items-center gap-2 border-r border-white/10 px-6 text-[10px] font-black tracking-[0.2em] text-[var(--gold-bright)] uppercase sm:flex">
+              ✦ Workshop promise
+            </div>
+            <div className="brand-marquee relative flex-1 overflow-hidden py-3" style={{ ["--brand-marquee-duration" as string]: "18s" }}>
+              <div className="brand-marquee-track flex w-max items-center">
+                {tickerLoop.map((item, index) => (
+                  <span key={index} className="shrink-0 px-8 text-xs font-extrabold whitespace-nowrap text-white uppercase sm:text-sm">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="container-pad relative px-[4%] pt-12 pb-28 md:px-[6%] md:pt-16 lg:px-[7%] md:pb-36">
         <div className="grid gap-16 lg:grid-cols-2 lg:items-center">
           {/* Left content */}
           <div className="relative z-10">
@@ -86,30 +106,9 @@ export function HomeHero() {
         </div>
       </div>
 
-      {/* Stats & Workshop Promise Section - Bottom Overlay */}
+      {/* Stats Section - Straddling Bottom Border */}
       <div className="relative border-t border-[rgba(255,112,0,0.2)] bg-[#030907]/95 shadow-[0_-10px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl">
-        {/* Workshop promise ticker */}
-        <div className="container-pad pt-6">
-          <Reveal
-            delay={0.2}
-            className="flex items-stretch overflow-hidden rounded-[18px] border border-[rgba(255,112,0,0.3)] bg-[#06110fe8] backdrop-blur-xl"
-          >
-            <div className="hidden shrink-0 items-center gap-2 border-r border-white/10 px-6 text-[10px] font-black tracking-[0.2em] text-[var(--gold-bright)] uppercase sm:flex">
-              ✦ Workshop promise
-            </div>
-            <div className="brand-marquee relative flex-1 overflow-hidden py-4" style={{ ["--brand-marquee-duration" as string]: "18s" }}>
-              <div className="brand-marquee-track flex w-max items-center">
-                {tickerLoop.map((item, index) => (
-                  <span key={index} className="shrink-0 px-8 text-xs font-extrabold whitespace-nowrap text-white uppercase sm:text-sm">
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </Reveal>
-        </div>
-
-        <div className="container-pad grid gap-6 py-6 md:grid-cols-2 md:py-8 xl:grid-cols-4">
+        <div className="container-pad relative z-20 grid gap-6 pb-8 md:grid-cols-2 md:pb-10 xl:grid-cols-4" style={{ marginTop: "-44px" }}>
           {stats.map((stat) => {
             const Icon = stat.icon;
             return (

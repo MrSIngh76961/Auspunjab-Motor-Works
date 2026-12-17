@@ -279,30 +279,36 @@ export default async function ServicesPage() {
             </p>
           </Reveal>
 
-          <Stagger className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+          <Stagger className="mt-16 grid gap-x-6 gap-y-12 md:grid-cols-2 xl:grid-cols-4">
             {services.map((service) => {
               const Icon = categoryIcon[service.category] ?? Hammer;
               return (
                 <StaggerItem key={service.slug} className="h-full">
-                  <article className="holographic-card group/card relative isolate flex h-[470px] overflow-hidden rounded-[14px] border border-[rgba(255,112,0,0.32)] bg-[#0b0b09] p-5 shadow-[0_24px_70px_rgba(0,0,0,0.35)] transition duration-700 sm:h-[455px] xl:h-[470px]">
-                    <Image
-                      src={service.image}
-                      alt={service.title}
-                      fill
-                      sizes="(min-width: 1280px) 25vw, (min-width: 768px) 50vw, 100vw"
-                      className="object-cover opacity-82 transition duration-1000 group-hover/card:scale-105 group-hover/card:opacity-100"
-                    />
-                    <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.1)_0%,rgba(0,0,0,0.36)_38%,rgba(0,0,0,0.86)_100%)]" />
-                    <div className="absolute inset-0 opacity-0 transition duration-700 [background:radial-gradient(circle_at_18%_16%,rgba(255,112,0,0.24),transparent_30%)] group-hover/card:opacity-100" />
-                    <span className="absolute right-0 bottom-0 h-36 w-36 translate-x-12 translate-y-12 rotate-45 border-l border-[rgba(255,112,0,0.32)] transition duration-700 group-hover/card:translate-x-7 group-hover/card:translate-y-7 group-hover/card:border-[rgba(255,112,0,0.75)]" />
-                    <span className="absolute top-0 -left-1/2 z-20 h-full w-1/2 skew-x-[-18deg] bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 transition-all duration-1000 group-hover/card:left-full group-hover/card:opacity-100" />
+                  <article className="holographic-card group/card relative isolate flex h-[470px] rounded-[14px] border border-[rgba(255,112,0,0.32)] bg-[#0b0b09] p-5 shadow-[0_24px_70px_rgba(0,0,0,0.35)] transition duration-700 sm:h-[455px] xl:h-[470px]">
+                    <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[13px]">
+                      <Image
+                        src={service.image}
+                        alt={service.title}
+                        fill
+                        sizes="(min-width: 1280px) 25vw, (min-width: 768px) 50vw, 100vw"
+                        className="object-cover opacity-82 transition duration-1000 group-hover/card:scale-105 group-hover/card:opacity-100"
+                      />
+                      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.1)_0%,rgba(0,0,0,0.36)_38%,rgba(0,0,0,0.86)_100%)]" />
+                      <div className="absolute inset-0 opacity-0 transition duration-700 [background:radial-gradient(circle_at_18%_16%,rgba(255,112,0,0.24),transparent_30%)] group-hover/card:opacity-100" />
+                      <span className="absolute right-0 bottom-0 h-36 w-36 translate-x-12 translate-y-12 rotate-45 border-l border-[rgba(255,112,0,0.32)] transition duration-700 group-hover/card:translate-x-7 group-hover/card:translate-y-7 group-hover/card:border-[rgba(255,112,0,0.75)]" />
+                      <span className="absolute top-0 -left-1/2 z-20 h-full w-1/2 skew-x-[-18deg] bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 transition-all duration-1000 group-hover/card:left-full group-hover/card:opacity-100" />
+                    </div>
+
+                    {/* Top-Center Floating Icon */}
+                    <div
+                      className="absolute left-1/2 z-30 flex h-14 w-14 -translate-x-1/2 items-center justify-center rounded-full border-2 border-[var(--gold)]/70 bg-white text-[var(--gold)] shadow-[0_18px_42px_rgba(0,0,0,0.35)] transition duration-700 group-hover/card:-translate-y-1 group-hover/card:scale-110 group-hover/card:rotate-6 group-hover/card:bg-[var(--gold)] group-hover/card:text-white"
+                      style={{ top: "-28px" }}
+                    >
+                      <span className="absolute inset-[-6px] rounded-full border border-[rgba(255,112,0,0.25)] opacity-0 transition duration-700 group-hover/card:scale-125 group-hover/card:opacity-100" />
+                      <Icon size={25} className="relative transition duration-700 group-hover/card:scale-110" />
+                    </div>
 
                     <div className="relative z-10 flex min-h-full w-full flex-col">
-                      <div className="relative flex h-15 w-15 items-center justify-center rounded-xl border border-white/25 bg-white/92 text-[var(--gold)] shadow-[0_18px_42px_rgba(0,0,0,0.24)] transition duration-700 group-hover/card:-translate-y-1 group-hover/card:scale-110 group-hover/card:rotate-6 group-hover/card:bg-[var(--gold)] group-hover/card:text-white">
-                        <span className="absolute inset-[-8px] rounded-2xl border border-[rgba(255,112,0,0.22)] opacity-0 transition duration-700 group-hover/card:scale-125 group-hover/card:opacity-100" />
-                        <Icon size={27} className="relative transition duration-700 group-hover/card:scale-110" />
-                      </div>
-
                       <div className="mt-auto pt-16">
                         <h3 className="font-display text-3xl leading-tight font-black text-white">{service.title}</h3>
                         <span className="mt-3 block h-[2px] w-10 bg-[var(--gold)] transition duration-500 group-hover/card:w-20" />

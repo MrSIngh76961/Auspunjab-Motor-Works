@@ -74,12 +74,11 @@ export default async function AboutPage() {
           className="object-cover object-center"
           priority
         />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(3,18,13,0.98),rgba(4,28,20,0.86)_46%,rgba(4,28,20,0.38))]" />
-        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(3,18,13,0.94),transparent_58%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(3,18,13,0.96),rgba(4,28,20,0.78)_44%,rgba(4,28,20,0.12))]" />
         <div className="container-pad grid items-center gap-8 lg:grid-cols-[0.84fr_1.16fr]">
           <Reveal className="relative z-10 lg:pl-1">
             <p className="text-[10px] font-bold tracking-[0.28em] text-[var(--gold)] uppercase">About us</p>
-            <h1 className="font-display mt-5 max-w-xl text-5xl leading-[0.92] text-[#294338] uppercase md:text-6xl">
+            <h1 className="font-display mt-5 max-w-xl text-5xl leading-[0.92] text-white uppercase md:text-6xl">
               Passion for cars,
               <br />
               commitment to <span className="text-[var(--gold)]">quality</span>
@@ -262,38 +261,50 @@ export default async function AboutPage() {
       </section>
 
       {/* Our Values Section - Fixed BG Image and Gradient Opacity to show clearly */}
-      <section className="bg-[#f8f0e2] px-4 py-10 md:px-6 md:py-16">
-        <div className="container-pad group/values relative overflow-hidden rounded-[16px] border border-[var(--gold)]/60 bg-[#071d17] text-white">
-          <Image
-            src="https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1800&q=86"
-            alt={`${name} technician working on a vehicle`}
-            fill
-            sizes="100vw"
-            className="object-cover opacity-60 transition duration-[1200ms] group-hover/values:scale-105"
-          />
-          {/* Custom opacity gradients to let the image show through clearly while matching the dark green hero tone */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#071d17]/96 via-[#071d17]/82 to-[#071d17]/58" />
+      <section className="bg-[#f8f0e2] px-4 py-12 md:px-6 md:py-16">
+        <div className="container-pad group/values relative rounded-[16px] border border-[var(--gold)]/60 bg-[#071d17] text-white">
+          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[15px]">
+            <Image
+              src="https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1800&q=86"
+              alt={`${name} technician working on a vehicle`}
+              fill
+              sizes="100vw"
+              className="object-cover opacity-60 transition duration-[1200ms] group-hover/values:scale-105"
+            />
+            {/* Custom opacity gradients to let the image show through clearly while matching the dark green hero tone */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#071d17]/96 via-[#071d17]/82 to-[#071d17]/58" />
+          </div>
 
-          <div className="relative z-10 px-6 py-10 md:px-12 md:py-14">
+          <p
+            className="absolute left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-full border border-[var(--gold)]/60 bg-[#071d17] px-5 py-1.5 text-center text-[10px] font-bold tracking-[0.25em] text-[var(--gold-bright)] uppercase shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+            style={{ top: "-15px" }}
+          >
+            Our values
+          </p>
+
+          <div className="relative z-10 px-6 pt-12 pb-10 md:px-12 md:pt-14 md:pb-14">
             <Reveal>
-              <p className="text-center text-[10px] font-bold tracking-[0.25em] text-[var(--gold-bright)] uppercase">Our values</p>
-              <h2 className="font-display mx-auto mt-3 max-w-2xl text-center text-4xl leading-none text-white uppercase md:text-5xl">
+              <h2 className="font-display mx-auto max-w-2xl text-center text-4xl leading-none text-white uppercase md:text-5xl">
                 The values that drive everything we do.
               </h2>
 
-              <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="mt-12 grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
                 {values.map(([Icon, title, text]) => (
                   <div
                     key={title as string}
-                    className="group/card rounded-xl border border-white/10 bg-white/[0.06] p-5 shadow-[0_12px_30px_rgba(0,0,0,0.2)] backdrop-blur-sm transition duration-300 hover:-translate-y-1.5 hover:border-[var(--gold-bright)]/70 hover:bg-white/[0.12] hover:shadow-[0_20px_50px_rgba(0,0,0,0.35)]"
+                    className="group/card relative rounded-xl border border-white/10 bg-white/[0.06] px-5 pb-5 shadow-[0_12px_30px_rgba(0,0,0,0.2)] backdrop-blur-sm transition duration-300 hover:-translate-y-1.5 hover:border-[var(--gold-bright)]/70 hover:bg-white/[0.12] hover:shadow-[0_20px_50px_rgba(0,0,0,0.35)]"
+                    style={{ paddingTop: "2.25rem" }}
                   >
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--gold-bright)]/60 bg-[rgba(255,112,0,0.08)] text-[var(--gold-bright)] transition duration-300 group-hover/card:scale-110 group-hover/card:border-[var(--gold-bright)] group-hover/card:bg-[rgba(255,112,0,0.18)]">
+                    <span
+                      className="absolute left-1/2 z-10 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full border border-[var(--gold-bright)]/60 bg-[var(--charcoal)] text-[var(--gold-bright)] shadow-[0_8px_20px_rgba(0,0,0,0.35)] transition duration-300 group-hover/card:scale-110 group-hover/card:border-[var(--gold-bright)] group-hover/card:bg-[var(--gold)] group-hover/card:text-[#071d17]"
+                      style={{ top: "-24px" }}
+                    >
                       <Icon size={21} />
                     </span>
-                    <strong className="mt-5 block text-sm font-bold text-white transition duration-300 group-hover/card:text-[var(--gold-bright)]">
+                    <strong className="block text-center text-sm font-bold text-white transition duration-300 group-hover/card:text-[var(--gold-bright)]">
                       {title as string}
                     </strong>
-                    <small className="mt-2 block text-xs leading-5 text-white/62 transition duration-300 group-hover/card:text-white/80">
+                    <small className="mt-2 block text-center text-xs leading-5 text-white/62 transition duration-300 group-hover/card:text-white/80">
                       {text as string}
                     </small>
                   </div>
@@ -315,7 +326,7 @@ export default async function AboutPage() {
             </p>
           </Reveal>
 
-          <Stagger className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <Stagger className="mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
             {[
               [
                 ClipboardList,
@@ -343,20 +354,26 @@ export default async function AboutPage() {
               ]
             ].map(([Icon, step, title, text]) => (
               <StaggerItem key={title as string}>
-                <div className="group/process relative h-full rounded-2xl border border-[var(--gold)]/30 bg-[#fffaf0] p-6 shadow-[0_12px_32px_rgba(71,54,25,0.04)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[var(--gold)] hover:bg-white hover:shadow-[0_24px_50px_rgba(71,54,25,0.1)]">
+                <div
+                  className="group/process relative h-full rounded-2xl border border-[var(--gold)]/30 bg-[#fffaf0] px-6 pb-6 shadow-[0_12px_32px_rgba(71,54,25,0.04)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[var(--gold)] hover:bg-white hover:shadow-[0_24px_50px_rgba(71,54,25,0.1)]"
+                  style={{ paddingTop: "2.5rem" }}
+                >
                   {/* Decorative step number in background */}
                   <span className="font-display absolute top-4 right-6 text-6xl font-black text-black/[0.04] transition-colors duration-300 group-hover/process:text-[var(--gold)]/10">
                     {step as string}
                   </span>
 
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--gold)]/60 bg-[#fffbf4] text-[var(--gold)] transition duration-300 group-hover/process:scale-110 group-hover/process:bg-[var(--gold)] group-hover/process:text-white">
+                  <span
+                    className="absolute left-1/2 z-10 flex h-12 w-12 -translate-x-1/2 items-center justify-center rounded-full border border-[var(--gold)]/60 bg-[#fffbf4] text-[var(--gold)] shadow-[0_8px_20px_rgba(71,54,25,0.08)] transition duration-300 group-hover/process:scale-110 group-hover/process:bg-[var(--gold)] group-hover/process:text-white"
+                    style={{ top: "-24px" }}
+                  >
                     <Icon size={22} />
                   </span>
 
-                  <h3 className="font-display mt-6 text-lg font-bold text-[#294338] uppercase transition-colors duration-300 group-hover/process:text-[var(--gold)]">
+                  <h3 className="font-display text-center text-lg font-bold text-[#294338] uppercase transition-colors duration-300 group-hover/process:text-[var(--gold)]">
                     {title as string}
                   </h3>
-                  <p className="mt-3 text-xs leading-5 text-black/55">{text as string}</p>
+                  <p className="mt-3 text-center text-xs leading-5 text-black/55">{text as string}</p>
                 </div>
               </StaggerItem>
             ))}
@@ -365,17 +382,27 @@ export default async function AboutPage() {
       </section>
 
       {/* New Section 2: Workshop Facilities */}
-      <section className="relative overflow-hidden border-b border-[var(--gold)]/20 bg-[#07110f] py-12 text-white md:py-20">
+      <section className="relative border-t border-b border-[var(--gold)]/20 bg-[#07110f] py-14 text-white md:py-20">
         {/* Background elements */}
-        <div className="absolute inset-0 opacity-20 [background:repeating-linear-gradient(155deg,rgba(255,112,0,0.05)_0_1px,transparent_1px_20px)]" />
-        <div className="pointer-events-none absolute top-20 -left-20 h-72 w-72 rounded-full bg-[var(--gold)]/5 blur-[120px]" />
-        <div className="pointer-events-none absolute -right-20 bottom-20 h-72 w-72 rounded-full bg-emerald-500/5 blur-[120px]" />
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute inset-0 opacity-20 [background:repeating-linear-gradient(155deg,rgba(255,112,0,0.05)_0_1px,transparent_1px_20px)]" />
+          <div className="absolute top-20 -left-20 h-72 w-72 rounded-full bg-[var(--gold)]/5 blur-[120px]" />
+          <div className="absolute -right-20 bottom-20 h-72 w-72 rounded-full bg-emerald-500/5 blur-[120px]" />
+        </div>
+
+        <div className="container-pad relative z-20">
+          <p
+            className="absolute left-0 z-20 inline-block rounded-full border border-[var(--gold)]/50 bg-[#07110f] px-5 py-1.5 text-[10px] font-bold tracking-[0.25em] text-[var(--gold-bright)] uppercase shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+            style={{ top: "-70px" }}
+          >
+            Our workshop
+          </p>
+        </div>
 
         <div className="container-pad relative z-10">
           <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
             <Reveal>
-              <p className="text-[10px] font-bold tracking-[0.25em] text-[var(--gold-bright)] uppercase">Our workshop</p>
-              <h2 className="font-display mt-4 text-4xl leading-[0.95] text-balance uppercase md:text-5xl">State-of-the-art facilities</h2>
+              <h2 className="font-display text-4xl leading-[0.95] text-balance uppercase md:text-5xl">State-of-the-art facilities</h2>
               <p className="mt-6 text-sm leading-7 text-white/72">
                 We invest heavily in the latest diagnostic computers, specialized service tooling, and precise setup jigs. This allows us to
                 provide dealer-standard servicing at transparent independent prices.
@@ -398,7 +425,7 @@ export default async function AboutPage() {
               </div>
             </Reveal>
 
-            <Stagger className="grid gap-4 sm:grid-cols-2">
+            <Stagger className="mt-4 grid gap-x-4 gap-y-10 sm:grid-cols-2">
               {[
                 [
                   "https://images.unsplash.com/photo-1658351354155-e854d19233e0?q=80&w=855&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
@@ -428,7 +455,14 @@ export default async function AboutPage() {
                 const LucideIcon = Icon as any;
                 return (
                   <StaggerItem key={title as string}>
-                    <div className="group/facility relative overflow-hidden rounded-xl border border-white/10 bg-[#0a1814] p-4 transition duration-300 hover:-translate-y-1 hover:border-[var(--gold-bright)]/60 hover:bg-[#0c1f1a]">
+                    <div className="group/facility relative rounded-xl border border-white/10 bg-[#0a1814] p-4 transition duration-300 hover:-translate-y-1 hover:border-[var(--gold-bright)]/60 hover:bg-[#0c1f1a]">
+                      <span
+                        className="absolute left-1/2 z-20 flex h-10 w-10 -translate-x-1/2 items-center justify-center rounded-full border border-[var(--gold-bright)]/70 bg-[#07110f] text-[var(--gold-bright)] shadow-[0_8px_20px_rgba(0,0,0,0.4)] transition duration-300 group-hover/facility:scale-110 group-hover/facility:border-[var(--gold)] group-hover/facility:bg-[var(--gold)] group-hover/facility:text-[#07110f]"
+                        style={{ top: "-20px" }}
+                      >
+                        <LucideIcon size={17} />
+                      </span>
+
                       <div className="relative h-32 w-full overflow-hidden rounded-lg">
                         <Image
                           src={img as string}
@@ -438,16 +472,19 @@ export default async function AboutPage() {
                           sizes="260px"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-[#07110f]/85 via-transparent to-transparent" />
-                        <span className="absolute bottom-3 left-3 flex h-8 w-8 items-center justify-center rounded border border-white/10 bg-black/40 text-[var(--gold-bright)] backdrop-blur-sm transition duration-300 group-hover/facility:scale-105 group-hover/facility:border-[var(--gold-bright)]">
-                          <LucideIcon size={16} />
-                        </span>
                       </div>
-                      <h3 className="font-display mt-4 text-sm font-bold text-white uppercase transition-colors duration-300 group-hover/facility:text-[var(--gold-bright)]">
-                        {title as string}
-                      </h3>
-                      <p className="mt-2 text-[10px] leading-4 text-white/58 transition-colors duration-300 group-hover/facility:text-white/70">
-                        {desc as string}
-                      </p>
+
+                      <div className="relative" style={{ paddingTop: "1.65rem" }}>
+                        <h3
+                          className="font-display absolute left-1/2 z-10 max-w-[calc(100%-1rem)] -translate-x-1/2 truncate rounded-full border border-[var(--gold-bright)]/45 bg-[#0a1814] px-4 py-1 text-center text-xs font-bold text-white uppercase shadow-[0_6px_18px_rgba(0,0,0,0.35)] transition duration-300 group-hover/facility:border-[var(--gold)] group-hover/facility:bg-[var(--gold)] group-hover/facility:text-[#07110f]"
+                          style={{ top: "-15px" }}
+                        >
+                          {title as string}
+                        </h3>
+                        <p className="text-center text-[10px] leading-4 text-white/58 transition-colors duration-300 group-hover/facility:text-white/70">
+                          {desc as string}
+                        </p>
+                      </div>
                     </div>
                   </StaggerItem>
                 );
@@ -523,27 +560,38 @@ export default async function AboutPage() {
       />
 
       {/* Experience AUS PUNJAB MOTOR difference */}
-      <section className="group/cta relative mx-3 my-5 overflow-hidden rounded-[14px] border border-[#d0a83e] bg-[#16382d] py-8 text-white transition duration-500 hover:border-[var(--gold-bright)] hover:shadow-[0_20px_50px_rgba(22,56,45,0.22)] md:mx-5 md:py-10">
+      <section className="group/cta relative mx-3 my-6 overflow-hidden rounded-[24px] border border-[var(--gold)]/50 bg-[#071411] py-12 text-white shadow-[0_24px_60px_rgba(7,20,17,0.28)] transition duration-500 hover:border-[var(--gold)] hover:shadow-[0_28px_70px_rgba(7,20,17,0.38)] md:mx-5 md:py-16">
         <Image
-          src="https://images.unsplash.com/photo-1542282088-fe8426682b8f?auto=format&fit=crop&w=1800&q=86"
+          src="https://images.unsplash.com/photo-1542282088-fe8426682b8f?auto=format&fit=crop&w=2400&q=95"
           alt={`Vehicle ready for premium ${name} service`}
           fill
           sizes="100vw"
-          className="object-cover opacity-35 transition duration-1000 group-hover/cta:scale-105"
+          className="object-cover object-center opacity-90 transition duration-1000 group-hover/cta:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#102c22]/95 via-[#173d30]/80 to-[#173d30]/50" />
-        <div className="container-pad relative flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-          <div>
-            <p className="text-[10px] font-bold tracking-[0.25em] text-[#e4b84d] uppercase">Experience the {name} difference</p>
-            <h2 className="font-display mt-2 max-w-xl text-3xl leading-none uppercase md:text-4xl">Premium care, ready for the road.</h2>
-            <p className="mt-3 text-sm text-white/70">Trusted by thousands of car owners for quality, reliability and honest service.</p>
+        <div className="absolute inset-0 bg-gradient-to-r from-[#071411]/92 via-[#071411]/55 to-black/20" />
+        <div className="container-pad relative z-10 flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
+          <div className="max-w-xl rounded-2xl border border-white/10 bg-black/35 p-6 backdrop-blur-md md:p-8">
+            <p className="text-[11px] font-bold tracking-[0.25em] text-[var(--gold)] uppercase">Experience the {name} difference</p>
+            <h2 className="font-display mt-3 text-3xl leading-[0.98] text-white uppercase md:text-5xl">
+              Premium care, <span className="text-[var(--gold)]">ready for the road.</span>
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-white/85">
+              Trusted by thousands of car owners for quality, reliability and honest service.
+            </p>
           </div>
-          <div className="flex gap-3">
-            <Button href="/book" className="gap-2 rounded px-5 py-2 text-[10px] uppercase shadow-md transition hover:-translate-y-0.5">
-              Book a service <CalendarCheck size={14} />
+          <div className="flex flex-wrap gap-3">
+            <Button
+              href="/book"
+              className="gap-2 rounded-full bg-[var(--gold)] px-7 py-3.5 text-xs font-black text-white uppercase shadow-[0_12px_30px_rgba(255,112,0,0.4)] transition hover:-translate-y-0.5 hover:bg-[#e05e00]"
+            >
+              Book a service <CalendarCheck size={15} />
             </Button>
-            <Button href="/contact" variant="glass" className="rounded px-5 py-2 text-[10px] uppercase transition hover:bg-white/15">
-              Contact us <ArrowRight size={14} />
+            <Button
+              href="/contact"
+              variant="glass"
+              className="gap-2 rounded-full border-2 border-white/60 bg-black/30 px-7 py-3.5 text-xs font-bold text-white uppercase backdrop-blur-md transition hover:border-white hover:bg-white/15"
+            >
+              Contact us <ArrowRight size={15} />
             </Button>
           </div>
         </div>
